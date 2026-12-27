@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel de Aportes Mensais — Carteira Dinâmica</title>
+  <title>Painel Interativo de Aportes Mensais — Carteira Dinâmica</title>
   <script src="https://cloudflare.com"></script>
   <style>
     :root {
@@ -17,13 +17,18 @@
       --red: #f85149;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 20px; max-width: 1200px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: 20px; max-width: 1250px; margin: 0 auto; }
     h1 { font-size: 1.55rem; margin-bottom: 6px; }
     .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
     .macro-banner {
       background: #1c2432; border-left: 4px solid var(--accent);
-      padding: 14px 16px; border-radius: 6px; margin-bottom: 22px; font-size: 0.95rem; line-height: 1.4;
+      padding: 14px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 0.95rem; line-height: 1.45;
     }
+    .legenda-box {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 0.85rem; line-height: 1.6; color: var(--muted);
+    }
+    .legenda-box strong { color: var(--text); }
     .grid-controls {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 16px; margin-bottom: 20px;
@@ -64,7 +69,7 @@
       border-radius: 10px 10px 0 0; padding: 16px;
     }
     .section-header h2 { font-size: 1.15rem; margin-bottom: 8px; }
-    .meta-line { font-size: 0.86rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .meta-line { font-size: 0.86rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
     .meta-line strong { color: var(--text); }
     .table-wrap {
       overflow-x: auto; border: 1px solid var(--border); border-top: none;
@@ -79,11 +84,19 @@
 </head>
 <body>
 
-  <h1>🏛️ Painel Interativo de Aportes Mensais</h1>
+  <h1 id="titulo-principal">🏛️ Painel de Aportes Mensais (Carteira Dinâmica)</h1>
   <div class="subtitle" id="status-carregamento">Aguardando autenticação no repositório privado...</div>
 
   <div class="macro-banner" id="macro-banner">
     🧭 <strong>Termômetro Macro:</strong> Conecte seu token para carregar o cenário atual.
+  </div>
+
+  <div class="legenda-box" id="legenda-box">
+    <div>💎 <strong>APORTE OURO (Divergência):</strong> Divergência Clássica ou Oculta de Alta confirmada no gráfico semanal</div>
+    <div>🟢 <strong>APORTE FORTE (Desconto):</strong> StochRSI Semanal &lt;= 20 ou preço encostado na EMA 200 semanal (&lt;= +5%)</div>
+    <div>🏷️ <strong>DESCONTO PROFUNDO:</strong> Ativo excelente abaixo da EMA 200 semanal com exaustão de venda (RSI Semanal &lt;= 35 ou Banda Inferior de Bollinger) + estabilização no diário</div>
+    <div>🟡 <strong>ACUMULAÇÃO / DCA:</strong> Ativo lateralizado (RSI Semanal entre 40 e 62) — ideal para aporte recorrente</div>
+    <div>🔴 <strong>AGUARDAR (Esticado):</strong> RSI Semanal &gt;= 70 e StochRSI Semanal &gt;= 80 — segurar aporte neste mês</div>
   </div>
 
   <div class="top-bar">
@@ -99,6 +112,7 @@
       <button class="secondary" onclick="aplicarPreset(25,25,25,25)">25 / 25 / 25 / 25</button>
       <button class="secondary" onclick="aplicarPreset(35,30,20,15)">Queda Selic (35/30/20/15)</button>
       <button class="save-gh" onclick="salvarNoGitHub()">💾 Salvar % no Privado</button>
+      <button class="secondary" onclick="iniciar()">🔄 Atualizar Dados</button>
       <button class="danger" onclick="trocarToken()">🔑 Token</button>
     </div>
   </div>
@@ -106,28 +120,28 @@
   <div class="grid-controls">
     <div class="card">
       <h3><span>🚀💰 Pilar Ações</span><span id="lbl-Acoes">25%</span></h3>
-      <input type="range" id="rng-Acoes" min="0" max="100" step="5" value="25" oninput="recalcular()">
+      <input type="range" id="rng-Acoes" min="0" max="100" step="5" value="25" oninput="recalcular(); renderizarTabelas();">
       <div class="val-brl" id="brl-Acoes">R$ 833,33</div>
       <div style="font-size:0.8rem; color:var(--muted);">Crescimento e Dividendos</div>
     </div>
 
     <div class="card">
       <h3><span>🏢 Pilar FIIs</span><span id="lbl-FII">25%</span></h3>
-      <input type="range" id="rng-FII" min="0" max="100" step="5" value="25" oninput="recalcular()">
+      <input type="range" id="rng-FII" min="0" max="100" step="5" value="25" oninput="recalcular(); renderizarTabelas();">
       <div class="val-brl" id="brl-FII">R$ 833,33</div>
       <div style="font-size:0.8rem; color:var(--muted);">Tijolo descontado + Papel</div>
     </div>
 
     <div class="card">
       <h3><span>📦 Pilar Renda Fixa (ETFs)</span><span id="lbl-ETF">25%</span></h3>
-      <input type="range" id="rng-ETF" min="0" max="100" step="5" value="25" oninput="recalcular()">
+      <input type="range" id="rng-ETF" min="0" max="100" step="5" value="25" oninput="recalcular(); renderizarTabelas();">
       <div class="val-brl" id="brl-ETF">R$ 833,33</div>
       <div style="font-size:0.8rem; color:var(--muted);">IRFM11 / IMAB11 / B5P211</div>
     </div>
 
     <div class="card">
       <h3><span>🪙 Pilar Cripto</span><span id="lbl-Cripto">25%</span></h3>
-      <input type="range" id="rng-Cripto" min="0" max="100" step="5" value="25" oninput="recalcular()">
+      <input type="range" id="rng-Cripto" min="0" max="100" step="5" value="25" oninput="recalcular(); renderizarTabelas();">
       <div class="val-brl" id="brl-Cripto">R$ 833,33</div>
       <div style="font-size:0.8rem; color:var(--muted);">BTC, ETH, SOL e Top Liquidez</div>
     </div>
@@ -169,6 +183,8 @@
       return;
     }
 
+    document.getElementById("status-carregamento").innerText = "⏳ Sincronizando dados do repositório privado meuradar...";
+
     try {
       const headers = {
         "Authorization": `Bearer ${token}`,
@@ -192,41 +208,39 @@
       const aloc = configGlobal.alocacao_pilares || { Acoes: 25, FII: 25, ETF: 25, Cripto: 25 };
       document.getElementById("rng-Acoes").value = aloc.Acoes;
       document.getElementById("rng-FII").value = aloc.FII;
-      document.getElementById("rng-ETF").value = aloc.ETF;
-      document.getElementById("rng-Cripto").value = aloc.Cripto;
-
-      const macro = configGlobal.macro || {};
-      document.getElementById("macro-banner").innerHTML =
-        `🧭 <strong>Termômetro Macro (${macro.cenario_juros || ''}):</strong> ${macro.foco_alocacao || ''}`;
-
-      document.getElementById("status-carregamento").innerText =
-        `🔒 Conectado ao repositório privado (${dadosCsv.length} ativos monitorados).`;
-
-      recalcular();
-      renderizarTabelas();
-    } catch (e) {
-      document.getElementById("status-carregamento").innerText =
-        "⚠️ Falha ao autenticar. Clique em '🔑 Token' para inserir novamente.";
-      console.error(e);
-    }
-  }
-
-  function aplicarPreset(a, f, e, c) {
-    document.getElementById("rng-Acoes").value = a;
-    document.getElementById("rng-FII").value = f;
-    document.getElementById("rng-ETF").value = e;
-    document.getElementById("rng-Cripto").value = c;
-    recalcular();
-    renderizarTabelas();
-  }
-
-  function recalcular() {
-    const aporte = parseFloat(document.getElementById("aporte-total").value) || 0;
-    const pAcoes = parseInt(document.getElementById("rng-Acoes").value);
-    const pFii = parseInt(document.getElementById("rng-FII").value);
-    const pEtf = parseInt(document.getElementById("rng-ETF").value);
-    const pCripto = parseInt(document.getElementById("rng-Cripto").value);
-
+document.getElementById("rng-ETF").value = aloc.ETF;
+document.getElementById("rng-Cripto").value = aloc.Cripto;
+const macro = configGlobal.macro || {};
+document.getElementById("macro-banner").innerHTML =
+🧭 <strong>Termômetro Macro (${macro.cenario_juros || ''}):</strong> ${macro.foco_alocacao || ''};
+const rsiDesc = (configGlobal.geral && configGlobal.geral.rsi_desconto_profundo) || 35;
+document.getElementById("legenda-box").innerHTML = <div>💎 <strong>APORTE OURO (Divergência):</strong> Divergência Clássica ou Oculta de Alta confirmada no gráfico semanal</div> <div>🟢 <strong>APORTE FORTE (Desconto):</strong> StochRSI Semanal &lt;= 20 ou preço encostado na EMA 200 semanal (&lt;= +5%)</div> <div>🏷️ <strong>DESCONTO PROFUNDO:</strong> Ativo excelente abaixo da EMA 200 semanal com exaustão de venda (RSI Semanal &lt;= ${rsiDesc} ou Banda Inferior de Bollinger) + estabilização no diário</div> <div>🟡 <strong>ACUMULAÇÃO / DCA:</strong> Ativo lateralizado (RSI Semanal entre 40 e 62) — ideal para aporte recorrente</div> <div>🔴 <strong>AGUARDAR (Esticado):</strong> RSI Semanal &gt;= 70 e StochRSI Semanal &gt;= 80 — segurar aporte neste mês</div>;
+document.getElementById("status-carregamento").innerText =
+🔒 Conectado ao repositório privado (${dadosCsv.length} ativos monitorados em tempo real).;
+recalcular();
+renderizarTabelas();
+} catch (e) {
+document.getElementById("status-carregamento").innerText =
+"⚠️ Falha ao autenticar. Clique em '🔑 Token' para inserir novamente.";
+console.error(e);
+}
+}
+function aplicarPreset(a, f, e, c) {
+document.getElementById("rng-Acoes").value = a;
+document.getElementById("rng-FII").value = f;
+document.getElementById("rng-ETF").value = e;
+document.getElementById("rng-Cripto").value = c;
+recalcular();
+renderizarTabelas();
+}
+function recalcular() {
+const aporte = parseFloat(document.getElementById("aporte-total").value) || 0;
+const pAcoes = parseInt(document.getElementById("rng-Acoes").value);
+const pFii = parseInt(document.getElementById("rng-FII").value);
+const pEtf = parseInt(document.getElementById("rng-ETF").value);
+const pCripto = parseInt(document.getElementById("rng-Cripto").value);
+document.getElementById("titulo-principal").innerText =
+🏛️ Painel de Aportes Mensais (${pAcoes}% Ações / ${pFii}% FIIs / ${pEtf}% Renda Fixa / ${pCripto}% Cripto);
 document.getElementById("lbl-Acoes").innerText = ${pAcoes}%;
 document.getElementById("lbl-FII").innerText = ${pFii}%;
 document.getElementById("lbl-ETF").innerText = ${pEtf}%;
@@ -252,35 +266,35 @@ const secoes = [
 {
 chave: "Crescimento",
 titulo: 🚀 Ações de Crescimento (Pilar Ações — ${pAcoes}%),
-filtro: Top ${c.Crescimento.top_n} por ROE | Liq >= R$ ${c.Crescimento.liq_min/1e6}M, P/L <= ${c.Crescimento.pl_max}, Cresc >= ${c.Crescimento.cresc_min}%, ROE >= ${c.Crescimento.roe_min}% | >= ${Math.round(c.Crescimento.fator_ema*100)}% EMA 200 e RSI >= ${c.Crescimento.rsi_min},
+filtro: Top ${c.Crescimento.top_n} por ROE | Liquidez >= R$ ${c.Crescimento.liq_min/1e6}M/dia, P/L <= ${c.Crescimento.pl_max}, Cresc. Receita 5a >= ${c.Crescimento.cresc_min}%, ROE >= ${c.Crescimento.roe_min}%, Margem Líq. >= ${c.Crescimento.margem_min}% | Técnico: >= ${Math.round(c.Crescimento.fator_ema*100)}% EMA 200 e RSI >= ${c.Crescimento.rsi_min},
 juros: dj.Crescimento || "",
-imposto: "Venda com lucro: 15% IR (isento se vendas no mês <= R$ 20 mil). JCP: 15% na fonte."
+imposto: "Venda com lucro: 15% IR (isento se vendas totais no mês <= R$ 20 mil). JCP: 15% na fonte."
 },
 {
 chave: "Dividendos",
 titulo: 💰 Ações Pagadoras de Dividendos (Pilar Ações — ${pAcoes}%),
-filtro: Top ${c.Dividendos.top_n} por DY | Liq >= R$ ${c.Dividendos.liq_min/1e6}M, P/L <= ${c.Dividendos.pl_max}, P/VP <= ${c.Dividendos.pvp_max}, DY ${c.Dividendos.dy_min}%–${c.Dividendos.dy_max}%, ROE >= ${c.Dividendos.roe_min}% | >= ${Math.round(c.Dividendos.fator_ema*100)}% EMA 200,
+filtro: Top ${c.Dividendos.top_n} por DY | Liquidez >= R$ ${c.Dividendos.liq_min/1e6}M/dia, P/L <= ${c.Dividendos.pl_max}, P/VP <= ${c.Dividendos.pvp_max}, DY ${c.Dividendos.dy_min}%–${c.Dividendos.dy_max}%, ROE >= ${c.Dividendos.roe_min}%, Dív/PL <= ${c.Dividendos.div_pl_max} | Técnico: >= ${Math.round(c.Dividendos.fator_ema*100)}% EMA 200 e RSI >= ${c.Dividendos.rsi_min},
 juros: dj.Dividendos || "",
 imposto: "Venda com lucro: 15% IR (isento se vendas no mês <= R$ 20 mil). JCP: 15% na fonte."
 },
 {
 chave: "FII",
 titulo: 🏢 Fundos Imobiliários (Pilar FIIs — ${pFii}%),
-filtro: Top ${c.FII.top_n} FIIs por Liquidez >= R$ ${c.FII.liq_min/1e6}M/dia | >= ${Math.round(c.FII.fator_ema*100)}% EMA 200 e RSI >= ${c.FII.rsi_min},
+filtro: Top ${c.FII.top_n} FIIs por Liquidez >= R$ ${c.FII.liq_min/1e6}M/dia | Técnico: >= ${Math.round(c.FII.fator_ema*100)}% EMA 200 e RSI >= ${c.FII.rsi_min},
 juros: dj.FII || "",
 imposto: "Rendimentos mensais isentos de IR. Venda com lucro: 20% IR (sem isenção de R$ 20 mil)."
 },
 {
 chave: "ETF",
 titulo: 📦 ETFs Renda Fixa e Índices (Pilar Renda Fixa — ${pEtf}%),
-filtro: Top ${c.ETF.top_n} ETFs por Liquidez >= R$ ${c.ETF.liq_min/1e6}M/dia | >= ${Math.round(c.ETF.fator_ema*100)}% EMA 200 e RSI >= ${c.ETF.rsi_min},
+filtro: Top ${c.ETF.top_n} ETFs por Liquidez >= R$ ${c.ETF.liq_min/1e6}M/dia | Técnico: >= ${Math.round(c.ETF.fator_ema*100)}% EMA 200 e RSI >= ${c.ETF.rsi_min},
 juros: dj.ETF || "",
 imposto: "Venda com lucro: 15% IR em ETFs de Ações (sem isenção) | 15% a 25% na fonte em ETFs de Renda Fixa."
 },
 {
 chave: "Cripto",
 titulo: 🪙 Criptomoedas Top Liquidez (Pilar Cripto — ${pCripto}%),
-filtro: Top ${c.Cripto.top_n} pares USDT na Binance | >= ${Math.round(c.Cripto.fator_ema*100)}% EMA 200 e RSI >= ${c.Cripto.rsi_min},
+filtro: Top ${c.Cripto.top_n} pares USDT por Volume 24h na Binance | Técnico: >= ${Math.round(c.Cripto.fator_ema*100)}% EMA 200 e RSI >= ${c.Cripto.rsi_min},
 juros: dj.Cripto || "",
 imposto: "Corretora Nacional: 15% IR (isento se vendas no mês <= R$ 35 mil) | Exterior: 15% IR anual."
 }
@@ -292,13 +306,13 @@ const linhas = dadosCsv.filter(r => r.Classe === sec.chave);
 let colunas = ["Ativo", "Preco", "DY", "Valuation", "Dist_MA_Sem", "Div_Semanal", "RSI_Sem", "Stoch_Sem", "RSI_Dia", "Stoch_Dia", "Status"];
 if (sec.chave !== "Dividendos") colunas = colunas.filter(col => col !== "DY");
 if (!["Crescimento", "Dividendos"].includes(sec.chave)) colunas = colunas.filter(col => col !== "Valuation");
-let tabelaHtml = <div class="empty-msg">Nenhum ativo desta classe dentro dos critérios no momento.</div>;
+let tabelaHtml = <div class="empty-msg">Nenhum ativo desta classe dentro dos critérios técnicos e fundamentalistas no momento.</div>;
 if (linhas.length > 0) {
 const thead = <thead><tr>${colunas.map(col => ${col}).join("")}</tr></thead>;
 const tbody = <tbody>${linhas.map(row => ${colunas.map(col => <td>${row[col] || "—"}</td>).join("")}).join("")}</tbody>;
 tabelaHtml = <table>${thead}${tbody}</table>;
 }
-container.innerHTML += <div class="section"> <div class="section-header"> <h2>${sec.titulo}</h2> <div class="meta-line">🔍 <strong>Filtro:</strong> ${sec.filtro}</div> <div class="meta-line">🧭 <strong>Comprar no ciclo de juros atual?</strong> ${sec.juros}</div> <div class="meta-line">🧾 <strong>Impostos (PF):</strong> ${sec.imposto}</div> </div> <div class="table-wrap">${tabelaHtml}</div> </div>;
+container.innerHTML += <div class="section"> <div class="section-header"> <h2>${sec.titulo}</h2> <div class="meta-line">🔍 <strong>Filtro Aplicado:</strong> ${sec.filtro}</div> <div class="meta-line">🧭 <strong>Comprar no ciclo de juros atual?</strong> ${sec.juros}</div> <div class="meta-line">🧾 <strong>Impostos (PF):</strong> ${sec.imposto}</div> </div> <div class="table-wrap">${tabelaHtml}</div> </div>;
 });
 }
 async function salvarNoGitHub() {
